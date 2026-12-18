@@ -38,6 +38,12 @@ const Stat = ({ label, value, sub, tone }: { label: string; value: string; sub?:
 
 export function QuickTab({ quick, onQuick, params, years, lastInput, onDetailed, onOpenDetailed }: Props) {
   const [transfer, setTransfer] = useState<TransferReport | null>(null);
+  const transferRef = useRef<HTMLDivElement>(null);
+  // otázka na prenos je na konci stránky – po otvorení ju posunúť do zorného poľa
+  const transferOpen = transfer !== null;
+  useEffect(() => {
+    if (transferOpen) transferRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [transferOpen]);
   const [allTicks, setAllTicks] = useState(false);
   // plynulé ťahanie slidera: výpočet beží s oneskorenou hodnotou
   const dq = useDeferredValue(quick);
@@ -332,7 +338,7 @@ export function QuickTab({ quick, onQuick, params, years, lastInput, onDetailed,
       <StepsList result={result} input={buildQuickInput(dq, dq.expenses !== null)} update={() => undefined} readOnly cardId="card-quick-steps" defaultOpen={false} />
 
       {transfer && (
-        <div className="box warn" role="alert">
+        <div className="box warn" role="alert" ref={transferRef}>
           <p style={{ margin: "0 0 6px" }}>
             <strong>Máte rozpracovaný podrobný výpočet.</strong> Ako ho chcete použiť?
           </p>
@@ -346,19 +352,6 @@ export function QuickTab({ quick, onQuick, params, years, lastInput, onDetailed,
               </ul>
             </>
           )}
-      <div className="calc-bar quick-bar" role="region" aria-label="Ďalší krok">
-        <button type="button" className="link-btn bar-feedback" onClick={() => requestFeedback()}>Nahlásiť problém / návrh</button>
-        <button
-          type="button"
-          onClick={() => {
-            const r = transferReport(quick, lastInput);
-            if (r.overwritten.length > 0 || r.kept.length > 0) setTransfer(r);
-            else onDetailed(toDetailedInput(quick, lastInput));
-          }}
-        >
-          Podrobný výpočet →
-        </button>
-      </div>
           {transfer.kept.length > 0 && (
             <>
               <p style={{ margin: "0 0 4px" }}>Zostane z rozpracovaného výpočtu a výsledok sa bude líšiť od rýchleho:</p>
@@ -404,6 +397,19 @@ export function QuickTab({ quick, onQuick, params, years, lastInput, onDetailed,
           <p className="note small" style={{ margin: "8px 0 0" }}>Nový výpočet nahradí rozpracovaný (uložené výpočty v Histórii sa nezmenia) a zhodne sa s Rýchlym výpočtom.</p>
         </div>
       )}
+      <div className="calc-bar quick-bar" role="region" aria-label="Ďalší krok">
+        <button type="button" className="link-btn bar-feedback" onClick={() => requestFeedback()}>Nahlásiť problém / návrh</button>
+        <button
+          type="button"
+          onClick={() => {
+            const r = transferReport(quick, lastInput);
+            if (r.overwritten.length > 0 || r.kept.length > 0) setTransfer(r);
+            else onDetailed(toDetailedInput(quick, lastInput));
+          }}
+        >
+          Podrobný výpočet →
+        </button>
+      </div>
     </main>
   );
 }

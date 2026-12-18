@@ -60,7 +60,7 @@ export function RatesTab({ data, setData, params, defaultYear, update, setUpdate
       setChecked(Object.fromEntries([...new Set(d.map((x) => x.year))].map((y) => [y, true])));
     } catch (e) {
       setUpdate(null);
-      setMsg(e instanceof NetDenied ? "Prístup zamietnutý." : `Kontrola sa nepodarila: ${e instanceof Error ? e.message : String(e)}`);
+      setMsg(e instanceof NetDenied ? e.message : `Kontrola sa nepodarila: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
       setBusy(false);
     }

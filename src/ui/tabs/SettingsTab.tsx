@@ -70,7 +70,7 @@ export function SettingsTab({ data, setData, onReplaceData }: Props) {
       const release = await checkAppUpdate(s.updateRepo);
       setUpd({ busy: false, release, checked: true });
     } catch (e) {
-      setUpd({ busy: false, msg: e instanceof NetDenied ? "Prístup zamietnutý." : `Kontrola sa nepodarila: ${e instanceof Error ? e.message : String(e)}` });
+      setUpd({ busy: false, msg: e instanceof NetDenied ? e.message : `Kontrola sa nepodarila: ${e instanceof Error ? e.message : String(e)}` });
     }
   };
 
